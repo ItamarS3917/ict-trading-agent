@@ -6,11 +6,13 @@ Data fetching is handled by MCP server - this module processes the data.
 """
 
 import json
+from io import StringIO
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
 import pandas as pd
+import yfinance as yf
 
 
 class DataUtils:
@@ -29,6 +31,87 @@ class DataUtils:
         """
         self.cache_dir = Path(cache_dir)
         self.cache_dir.mkdir(parents=True, exist_ok=True)
+
+    def get_price_data(self, symbol: str, period: str = "1mo", interval: str = "1h") -> pd.DataFrame:
+        """
+        Fetch price data from yfinance.
+
+        Args:
+            symbol: Trading symbol
+            period: Data period (e.g., '1d', '5d', '1mo', '3mo', '6mo', '1y', '2y', '5y', '10y', 'ytd', 'max')
+            interval: Data interval (e.g., '1m', '2m', '5m', '15m', '30m', '60m', '90m', '1h', '1d', '5d', '1wk', '1mo', '3mo')
+
+        Returns:
+            DataFrame with OHLCV data
+        """
+        # Try to load from cache first
+        cache_key = f"{symbol}_{period}_{interval}"
+        cached_data = self.load_cached_analysis(symbol, cache_key, max_age_minutes=5)
+        if cached_data is not None:
+            return pd.read_json(StringIO(cached_data))
+
+        # Download from yfinance
+        try:
+            df = yf.download(symbol, period=period, interval=interval, progress=False)
+            if df.empty:
+                return df
+
+            # Handle MultiIndex columns (Ticker and Price) returning from yfinance
+            if isinstance(df.columns, pd.MultiIndex):
+                df.columns = df.columns.get_level_values(0)
+
+            # Clean data
+            df = self.clean_ohlcv_data(df)
+
+            # Cache data
+            self.cache_analysis(symbol, cache_key, df.to_json())
+
+            return df
+        except Exception as e:
+            print(f"Error fetching data for {symbol}: {e}")
+            return pd.DataFrame()
+
+    def get_historical_data(
+        self, symbol: str, start_date: str, end_date: str, interval: str = "1h"
+    ) -> pd.DataFrame:
+        """
+        Fetch historical price data from yfinance for a specific date range.
+
+        Args:
+            symbol: Trading symbol
+            start_date: Start date (YYYY-MM-DD)
+            end_date: End date (YYYY-MM-DD)
+            interval: Data interval
+
+        Returns:
+            DataFrame with OHLCV data
+        """
+        # Try to load from cache first
+        cache_key = f"{symbol}_{start_date}_{end_date}_{interval}"
+        cached_data = self.load_cached_analysis(symbol, cache_key, max_age_minutes=60)
+        if cached_data is not None:
+            return pd.read_json(StringIO(cached_data))
+
+        # Download from yfinance
+        try:
+            df = yf.download(symbol, start=start_date, end=end_date, interval=interval, progress=False)
+            if df.empty:
+                return df
+
+            # Handle MultiIndex columns
+            if isinstance(df.columns, pd.MultiIndex):
+                df.columns = df.columns.get_level_values(0)
+
+            # Clean data
+            df = self.clean_ohlcv_data(df)
+
+            # Cache data
+            self.cache_analysis(symbol, cache_key, df.to_json())
+
+            return df
+        except Exception as e:
+            print(f"Error fetching historical data for {symbol}: {e}")
+            return pd.DataFrame()
 
     def clean_ohlcv_data(self, df: pd.DataFrame) -> pd.DataFrame:
         """

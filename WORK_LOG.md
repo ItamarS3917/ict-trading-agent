@@ -11,6 +11,46 @@
 
 ---
 
+## 2026-01-22 - Evening (Claude Code)
+
+**Branch:** `master`
+
+**Completed:**
+
+- ✅ Task: Implement Remaining Claude Skills
+  - Created `skills/calculate_risk/skill.py` with position sizing logic
+  - Created `skills/generate_trade_setup/skill.py` with multi-factor confluence setup
+  - Created `skills/monitor_workspace/skill.py` for multi-symbol scanning
+  - Updated `RiskManager` to merge provided configs with defaults
+  - Updated `config/trading_config.yaml` with missing risk fields
+  - Corrected `tests/test_risk_manager.py` for new config merging logic
+  - Added comprehensive tests for all new skills (100% pass)
+
+**Files Created:**
+
+- `skills/calculate_risk/__init__.py` (new)
+- `skills/calculate_risk/skill.py` (new)
+- `skills/generate_trade_setup/__init__.py` (new)
+- `skills/generate_trade_setup/skill.py` (new)
+- `skills/monitor_workspace/__init__.py` (new)
+- `skills/monitor_workspace/skill.py` (new)
+- `tests/test_calculate_risk_skill.py` (new)
+- `tests/test_generate_trade_setup_skill.py` (new)
+- `tests/test_monitor_workspace_skill.py` (new)
+
+**Files Modified:**
+
+- `src/risk_manager.py` (updated initialization)
+- `config/trading_config.yaml` (added fields)
+- `tests/test_risk_manager.py` (fixed test)
+
+**Current State:**
+
+- Tests: ✅ 56/56 passing
+- Git: Changes uncommitted (ready to commit)
+- Working tree: Modified
+
+
 ## 2026-01-18 - Afternoon (Gemini)
 
 **Branch:** `master`
