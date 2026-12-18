@@ -42,12 +42,13 @@ class RiskManager:
             config_file: Path to configuration file (e.g., 'trading_config.yaml')
         """
         if config:
-            self.config = config
+            self.config = {**self._default_config(), **config}
         elif config_file:
             loader = ConfigLoader()
             full_config = loader.load(config_file)
             # Extract risk and account sections
-            self.config = {**full_config.get("risk", {}), **full_config.get("account", {})}
+            risk_config = {**full_config.get("risk", {}), **full_config.get("account", {})}
+            self.config = {**self._default_config(), **risk_config}
         else:
             self.config = self._default_config()
 

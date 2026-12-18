@@ -196,6 +196,9 @@ make clean  # Removes cache files, coverage reports, pytest cache
 - `analyze-ict-patterns`: Detects FVGs, Order Blocks, and Liquidity Pools from TradingView charts
   - Integrates PatternDetector, ConfluenceAnalyzer, DataFreshnessValidator
   - Returns structured pattern data with confluence scoring and recommendations
+- `calculate-risk`: Position sizing and risk calculations based on trading_config.yaml
+- `generate-trade-setup`: Complete trade plans with multi-factor confluence analysis
+- `monitor-workspace`: multi-symbol scanning across watchlist for ICT opportunities
 
 ### Data Flow
 

@@ -19,7 +19,7 @@ class ConfigLoader:
         """
         self.config_dir = Path(config_dir)
 
-    def load(self, filename: str) -> dict[str, Any]:
+    def load(self, filename: str = "config.yaml") -> dict[str, Any]:
         """
         Load a YAML configuration file.
 

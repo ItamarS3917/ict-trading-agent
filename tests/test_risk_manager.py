@@ -37,8 +37,14 @@ class TestRiskManager:
 
     def test_risk_manager_initialization(self, risk_manager, config):
         """Test RiskManager initialization."""
-        assert risk_manager.config == config
-        assert risk_manager.config["risk_per_trade"] == 0.02
+        # Check that all provided keys are in the config
+        for key, value in config.items():
+            assert risk_manager.config[key] == value
+        
+        # Check some default keys are also present
+        assert "initial_capital" in risk_manager.config
+        assert "max_daily_loss" in risk_manager.config
+        
         assert len(risk_manager.positions) == 0
 
     def test_calculate_position_size_basic(self, risk_manager):
